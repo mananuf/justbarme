@@ -112,7 +112,15 @@ func (api *API) getDashboard(w http.ResponseWriter, r *http.Request) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			entries, err := api.activity.List(r.Context(), principal.UserID, business.BusinessID, activity.Filter{}, 5)
+			// Same scoping as GET /activity (listActivity): Staff holds
+			// activity:read but only ever sees entries they caused
+			// themselves. Without this, a Staff dashboard listed the
+			// owner's stock receipts and expenses, costs included.
+			var filter activity.Filter
+			if business.Role != tenancy.RoleOwner {
+				filter.ActorID = principal.UserID
+			}
+			entries, err := api.activity.List(r.Context(), principal.UserID, business.BusinessID, filter, 5)
 			if err != nil {
 				setErr(fmt.Errorf("list activity: %w", err))
 				return

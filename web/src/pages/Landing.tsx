@@ -246,7 +246,7 @@ export function Landing() {
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3" style={reveal(200)}>
               <Link
-                to="/onboarding"
+                to="/signup"
                 className="px-7 py-3.5 rounded-xl bg-jb-ink text-jb-cream text-sm font-medium text-center hover:bg-jb-green transition-colors active:scale-[0.98]"
               >
                 Get Started
@@ -630,7 +630,7 @@ export function Landing() {
             </div>
           </div>
           <Link
-            to="/onboarding"
+            to="/signup"
             className="mt-12 inline-block px-8 py-3.5 rounded-xl bg-jb-ink text-jb-cream text-sm font-medium hover:bg-jb-green transition-colors"
           >
             Get Started
@@ -652,7 +652,7 @@ export function Landing() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
-              to="/onboarding"
+              to="/signup"
               className="px-8 py-3.5 rounded-xl bg-jb-cream text-jb-ink text-sm font-medium hover:bg-white transition-colors"
             >
               Create Your Business

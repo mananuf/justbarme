@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 import { ApiError, OfflineError } from '../api/client';
 import { EmailIcon, WhatsAppIcon } from '../components/ChannelIcon';
@@ -19,7 +19,7 @@ type Step = 'details' | 'code';
 // seconds between them. Email is the signup default, WhatsApp the
 // alternative (docs/PHASE_INVITATIONS_WHATSAPP.md).
 export function SignUp() {
-  const { startSignup, verifySignup, memberships } = useSession();
+  const { status, startSignup, verifySignup, memberships } = useSession();
   const navigate = useNavigate();
 
   const [step, setStep] = useState<Step>('details');
@@ -86,6 +86,12 @@ export function SignUp() {
       setSubmitting(false);
     }
   }
+
+  // Already signed in (e.g. tapped the landing page's Get Started): there is
+  // no account to create. Onboarding sends someone with a business on to the
+  // dashboard and someone without one to "Create your business". The same
+  // place this page's own success path ends up, so it is safe mid-signup too.
+  if (status === 'authenticated') return <Navigate to="/onboarding" replace />;
 
   return (
     <div className="min-h-screen bg-jb-cream text-jb-ink flex flex-col">

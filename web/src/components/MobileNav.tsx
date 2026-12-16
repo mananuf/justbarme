@@ -51,7 +51,7 @@ export function MobileNav() {
 
           <div className="flex items-center gap-2">
             <Link
-              to="/onboarding"
+              to="/signup"
               className="text-[13px] px-4 py-2 rounded-xl bg-jb-green-dark text-jb-cream hover:bg-jb-green transition-all duration-200 tracking-wide hidden md:block"
             >
               Get Started
@@ -110,7 +110,7 @@ export function MobileNav() {
             ))}
             <div className="mt-1 px-2 pb-1">
               <Link
-                to="/onboarding"
+                to="/signup"
                 onClick={close}
                 className="block text-center w-full text-sm px-4 py-3.5 rounded-xl bg-jb-green-dark text-jb-cream hover:bg-jb-green transition-all duration-200 tracking-wide"
               >

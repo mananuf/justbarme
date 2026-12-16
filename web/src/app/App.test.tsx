@@ -128,6 +128,22 @@ describe('authenticated routes', () => {
     );
   });
 
+  it('sends a signed-in user without a business from /signup to onboarding', async () => {
+    stubFetch({ '/api/v1/me': ME_OK_NO_BUSINESS });
+    renderApp('/signup');
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: /create your business/i })).toBeInTheDocument(),
+    );
+  });
+
+  it('shows the signup form at /signup when signed out', async () => {
+    stubFetch({ '/api/v1/me': UNAUTHENTICATED });
+    renderApp('/signup');
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: /set up your bar/i })).toBeInTheDocument(),
+    );
+  });
+
   it('renders the install guide at /install once signed in', async () => {
     stubFetch({ '/api/v1/me': ME_OK });
     renderApp('/install');

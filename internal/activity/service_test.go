@@ -296,3 +296,38 @@ func TestActivityFlagLifecycle(t *testing.T) {
 		t.Fatalf("expected ErrFlagNotFound for an unknown flag id, got %v", err)
 	}
 }
+
+// A reversed stock purchase is posted as a new, negative receipt; the feed
+// must name it as a reversal rather than reuse "Stock received", or the
+// correction reads exactly like a second purchase.
+func TestListActivityLabelsReversedStockReceipt(t *testing.T) {
+	activitySvc, _, _, inventorySvc, catalogueSvc, identitySvc, pool := testServices(t)
+	ctx := context.Background()
+	ownerID, businessID, locationID, variantID := newTenant(t, ctx, inventorySvc, catalogueSvc, identitySvc, pool)
+
+	receipt, err := inventorySvc.ReceiveStock(ctx, ownerID, businessID, locationID, []inventory.ReceiptLine{
+		{VariantID: variantID, Quantity: 120, TotalCostKobo: 1_200_000},
+	})
+	if err != nil {
+		t.Fatalf("ReceiveStock: %v", err)
+	}
+	reversal, err := inventorySvc.ReverseStockReceipt(ctx, ownerID, businessID, receipt.ID, ownerID)
+	if err != nil {
+		t.Fatalf("ReverseStockReceipt: %v", err)
+	}
+
+	entries, err := activitySvc.List(ctx, ownerID, businessID, activity.Filter{Type: activity.TypeStockReceipt}, 20)
+	if err != nil {
+		t.Fatalf("List: %v", err)
+	}
+	summaries := map[uuid.UUID]string{}
+	for _, e := range entries {
+		summaries[e.ID] = e.Summary
+	}
+	if got := summaries[receipt.ID]; got != "Stock received" {
+		t.Errorf("original receipt summary = %q, want %q", got, "Stock received")
+	}
+	if got := summaries[reversal.ID]; got != "Stock receipt reversed" {
+		t.Errorf("reversal summary = %q, want %q", got, "Stock receipt reversed")
+	}
+}

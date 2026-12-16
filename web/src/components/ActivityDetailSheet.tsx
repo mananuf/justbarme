@@ -66,7 +66,7 @@ function useDetailRows(
           if (cancelled) return;
           setRows([
             ...sale.items.map((i) => ({
-              label: `${i.description} ×${i.quantity}`,
+              label: `${i.description} ×${Math.abs(i.quantity)}`,
               value: naira(i.lineTotalKobo),
               negative: i.lineTotalKobo < 0,
             })),
@@ -125,7 +125,7 @@ function useDetailRows(
           if (cancelled) return;
           setRows(
             receipt.lines.map((l) => ({
-              label: `${l.productName} — ${l.variantName} ×${l.quantity}`,
+              label: `${l.productName} — ${l.variantName} ×${Math.abs(l.quantity)}`,
               value: naira(l.totalCostKobo),
               negative: l.totalCostKobo < 0,
             })),

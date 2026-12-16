@@ -192,7 +192,8 @@ function formatWhen(iso: string): string {
 function historyEventLabel(entry: StockHistoryEntry): string {
   switch (entry.eventType) {
     case 'receipt':
-      return 'Stock received';
+      // A reversed purchase is posted as a receipt with negative lines.
+      return entry.quantityDelta < 0 ? 'Stock receipt reversed' : 'Stock received';
     case 'sale':
       return 'Sold';
     case 'sale_reversal':

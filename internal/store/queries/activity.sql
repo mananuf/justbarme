@@ -36,7 +36,7 @@ WITH feed AS (
     UNION ALL
     SELECT
         sr.id, 'stock_receipt' AS type, sr.received_by AS actor_id, sr.received_at AS occurred_at,
-        'Stock received' AS summary,
+        CASE WHEN sr.reversal_of_receipt_id IS NOT NULL THEN 'Stock receipt reversed' ELSE 'Stock received' END AS summary,
         -COALESCE((SELECT SUM(l.total_cost_kobo) FROM stock_receipt_lines l WHERE l.receipt_id = sr.id), 0)::bigint AS amount_kobo
     FROM stock_receipts sr WHERE sr.business_id = $4
 )
